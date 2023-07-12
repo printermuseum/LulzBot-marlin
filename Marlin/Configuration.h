@@ -1060,7 +1060,7 @@
  */
 
 // Min software endstops constrain movement within minimum coordinate bounds
-#define MIN_SOFTWARE_ENDSTOPS  // <-- changed
+//#define MIN_SOFTWARE_ENDSTOPS  // <-- changed
 #if ENABLED(MIN_SOFTWARE_ENDSTOPS)
   #define MIN_SOFTWARE_ENDSTOP_X
   #define MIN_SOFTWARE_ENDSTOP_Y
@@ -2222,7 +2222,7 @@
  * Extra modifications to Marlin
  */
 //#define LULZBOT_WIPE_SEQUENCE_COMMANDS
-#define LULZBOT_AXIS_LEVELING_COMMANDS "M117 Leveling X Axis\nG0 X170 F9999\nG0 Z5 F6000\nG91\nM211 S0\nM400\nM906 Z150\nG0 Z-15 F500\nG0 Z5 F500\nM400\nG90\nM906 Z960\nM211 S1\nG28 Z0\nM117 Leveling done." // <-- changed
+#define LULZBOT_AXIS_LEVELING_COMMANDS "M117 Leveling X Axis\nG0 X170 F9999\nG0 Z5 F6000\nG91\nM400\nM906 Z150\nG0 Z-15 F500\nG0 Z5 F500\nM400\nG90\nM906 Z960\nG28 Z0\nM117 Leveling done." // <-- changed
 //#define LULZBOT_CALIBRATION_COMMANDS
 #define LULZBOT_M226_PIN_PROTECTION_WORKAROUND // <-- changed
 #define LULZBOT_M226_NON_ARDUINO_PINS_WORKAROUND // <-- changed
