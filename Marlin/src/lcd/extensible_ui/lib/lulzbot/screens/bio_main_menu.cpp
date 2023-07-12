@@ -70,9 +70,9 @@ bool MainMenu::onTouchEnd(uint8_t tag) {
   switch (tag) {
     case 1: SaveSettingsDialogBox::promptToSaveSettings();                               break;
     case 2: GOTO_SCREEN(BioConfirmHomeXYZ);                                              break;
-    case 3: SpinnerDialogBox::enqueueAndWait_P(F("G112"));   break;
+    case 3: SpinnerDialogBox::enqueueAndWait_P(F("G112"));                               break;
     case 4: StatusScreen::unlockMotors();                                                break;
-    case 5: SpinnerDialogBox::enqueueAndWait_P(F(LULZBOT_AXIS_LEVELING_COMMANDS));       break;
+    case 5: SpinnerDialogBox::enqueueAndWait_P(F("G28\n" LULZBOT_AXIS_LEVELING_COMMANDS "\n" LULZBOT_PARK_AND_RELEASE_COMMANDS)); break;
     case 6: GOTO_SCREEN(TemperatureScreen);                                              break;
     case 7: GOTO_SCREEN(InterfaceSettingsScreen);                                        break;
     case 8: GOTO_SCREEN(AdvancedSettingsMenu);                                           break;
