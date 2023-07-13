@@ -37,7 +37,7 @@
  *
  */
 #define CONFIGURATION_H_VERSION 020000
-#define LULZBOT_FW_VERSION ".176"
+#define LULZBOT_FW_VERSION ".177"
 
 //===========================================================================
 //============================= Getting Started =============================
