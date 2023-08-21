@@ -1764,6 +1764,8 @@
 
 #define LULZBOT_PREHEAT_1_TEMP_HOTEND               200     // PLA
 
+#define LULZBOT_PROBING_HEATERS_OFF
+
 #if defined(LULZBOT_IS_MINI)
     // Heater current: 24V/5.5 Ohms = 4.4A
     #define LULZBOT_MAX_BED_POWER       255  // limits duty cycle to bed; 255=full current
