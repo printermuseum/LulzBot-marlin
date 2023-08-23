@@ -49,7 +49,7 @@ void AboutScreen::onRedraw(draw_mode_t) {
 
   draw_text_box(cmd, BTN_POS(1,2), BTN_SIZE(4,5), F(
       #if defined(LULZBOT_LONG_BED)
-        ""LULZBOT_LCD_MACHINE_NAME"\nWith Long bed"
+        ""LULZBOT_LCD_MACHINE_NAME"\nWith Long Bed"
       #elif defined(LULZBOT_BLTouch) && !defined(LULZBOT_LONG_BED)
         ""LULZBOT_LCD_MACHINE_NAME"\nWith BLTouch"
       #else
