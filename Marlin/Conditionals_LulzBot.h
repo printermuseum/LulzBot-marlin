@@ -73,7 +73,7 @@
  *
  */
 
-#define LULZBOT_FW_VERSION ".144.7" // Change this with each update
+#define LULZBOT_FW_VERSION ".144.12" // Change this with each update
 
 #if ( \
     !defined(LULZBOT_Gladiola_Mini) && \
@@ -113,13 +113,25 @@
     !defined(TOOLHEAD_Yellowfin_DualExtruderV3) && \
     !defined(TOOLHEAD_Angelfish_Aerostruder) && \
     !defined(TOOLHEAD_Quiver_DualExtruder) && \
+    !defined(TOOLHEAD_Twin_Nebula_175) && \
+    !defined(TOOLHEAD_Twin_Nebula_285) && \
     !defined(TOOLHEAD_KangarooPaw_SingleExtruder) &&\
     !defined(TOOLHEAD_Lutefisk_M175) &&\
     !defined(TOOLHEAD_Lutefisk_M175v2)&&\
     !defined(TOOLHEAD_H175)&&\
-    !defined(TOOLHEAD_Universal_ToolHead)\
+    !defined(TOOLHEAD_Legacy_Universal)&&\
+    !defined(TOOLHEAD_Galaxy_Series)&&\
+    !defined(TOOLHEAD_MUSKELLUNGE)&&\
+    !defined(TOOLHEAD_whirlystruder)\
 )
     #error Must specify toolhead. Please see "Configuration_LulzBot.h" for directions.
+#endif
+
+#if ( \
+    defined(LULZBOT_LONG_BED) && \
+    !defined(LULZBOT_BLTouch)\
+)
+    #error LULZBOT_Quiver_TAZPro with LULZBOT_LONG_BED requires LULZBOT_BLTouch to be enabled.
 #endif
 
 /*********************** PRINTER MODEL CHARACTERISTICS **************************/
@@ -233,7 +245,7 @@
     #define LULZBOT_SENSORLESS_HOMING
     #define LULZBOT_USE_NORMALLY_CLOSED_ENDSTOPS
     #define LULZBOT_USE_Z_BELT
-    #define LULZBOT_STEALTHCHOP_Z
+    //#define LULZBOT_STEALTHCHOP_Z
     #define LULZBOT_HYBRID_THRESHOLD
     #define LULZBOT_BAUDRATE 250000
     #define LULZBOT_PRINTCOUNTER
@@ -252,6 +264,7 @@
     #define LCD_800x480
     #define AO_EXP2_PINOUT_REV_C
     #define LULZBOT_CUSTOM_USER_MENUS
+    #define SHOW_TOOLHEAD_NAME
 #endif
 
 #if defined(LULZBOT_Gladiator_TAZProXT)
@@ -287,6 +300,7 @@
     #define USE_PORTRAIT_ORIENTATION
     #define LCD_800x480
     #define AO_EXP2_PINOUT_REV_C
+    #define SHOW_TOOLHEAD_NAME
 #endif
 
 /* Unsupported or unreleased experimental configurations. Use at your own risk. */
@@ -553,6 +567,11 @@
     //#define LULZBOT_USB_FLASH_DRIVE_SUPPORT
 #endif
 
+#if defined (LULZBOT_BLTouch)
+  #undef LULZBOT_USE_AUTOLEVELING
+#endif
+
+
 /**************************** GENERAL CONFIGURATION *****************************/
 
 #define LULZBOT_STRING_CONFIG_H_AUTHOR "(Fame 3D Inc., LulzBot Git Repository)"
@@ -577,6 +596,11 @@
 #define LULZBOT_M226_PIN_PROTECTION_WORKAROUND
 #define LULZBOT_M226_NON_ARDUINO_PINS_WORKAROUND
 
+#if defined(LULZBOT_HOME_ON_START)
+    #define LULZBOT_STARTUP_COMMANDS "G28 Z\nM117 Printer Ready"
+#else
+    #define LULZBOT_STARTUP_COMMANDS "M117 Printer Ready"
+#endif
 /************************* EXPERIMENTAL FEATURES ******************************/
 
 #if defined(LULZBOT_USE_EXPERIMENTAL_FEATURES)
@@ -613,6 +637,11 @@
 
 #define LULZBOT_SOURCE_CODE_URL "https://code.alephobjects.com/diffusion/MARLIN"
 
+#if ENABLED(LULZBOT_LONG_BED)
+    #define LULZBOT_BED_TYPE "Long Bed"
+#else
+    #define LULZBOT_BED_TYPE "Standard"
+#endif
 /******************** MOTHERBOARD AND PIN CONFIGURATION ***********************/
 
 #if defined(LULZBOT_USE_ARCHIM2)
@@ -821,14 +850,25 @@
     #define LULZBOT_STANDARD_BACK_PROBE_BED_POSITION      161
     #define LULZBOT_USE_PRE_GLADIOLA_G29_WORKAROUND
 
-#elif defined(LULZBOT_USE_AUTOLEVELING) && defined(LULZBOT_TAZ_BED)
+#elif defined(LULZBOT_USE_AUTOLEVELING) && defined(LULZBOT_TAZ_BED) && NONE(LULZBOT_LONG_BED, LULZBOT_BLTouch)
     #define LULZBOT_STANDARD_LEFT_PROBE_BED_POSITION      -10
     #define LULZBOT_STANDARD_RIGHT_PROBE_BED_POSITION     286//185
     #define LULZBOT_STANDARD_BACK_PROBE_BED_POSITION      293//291
     #define LULZBOT_STANDARD_FRONT_PROBE_BED_POSITION     -15//-9
+
+#elif defined(LULZBOT_BLTouch) && defined(LULZBOT_TAZ_BED) && !defined(LULZBOT_LONG_BED) && defined(LULZBOT_BLTouch)
+    #define LULZBOT_STANDARD_LEFT_PROBE_BED_POSITION      30
+    #define LULZBOT_STANDARD_RIGHT_PROBE_BED_POSITION     250//185
+    #define LULZBOT_STANDARD_BACK_PROBE_BED_POSITION      250//291
+    #define LULZBOT_STANDARD_FRONT_PROBE_BED_POSITION     30//-9
+#elif defined(LULZBOT_BLTouch) && defined(LULZBOT_TAZ_BED) && BOTH(LULZBOT_LONG_BED, LULZBOT_BLTouch)
+    #define LULZBOT_STANDARD_LEFT_PROBE_BED_POSITION      10
+    #define LULZBOT_STANDARD_RIGHT_PROBE_BED_POSITION     260//185
+    #define LULZBOT_STANDARD_BACK_PROBE_BED_POSITION      570//291
+    #define LULZBOT_STANDARD_FRONT_PROBE_BED_POSITION     20//-9
 #endif
 
-#if defined(LULZBOT_USE_AUTOLEVELING)
+#if ANY(LULZBOT_BLTouch, LULZBOT_USE_AUTOLEVELING)
     #define LULZBOT_RESTORE_LEVELING_AFTER_G28
     #define LULZBOT_NOZZLE_CLEAN_FEATURE
     #define LULZBOT_AUTO_BED_LEVELING_BILINEAR
@@ -848,6 +888,18 @@
     // probing on the washer underneath the wiper pad.
     #define LULZBOT_LAST_PROBE_POINT_ON_BACK_LEFT_CORNER
   #endif
+#endif
+#if defined (LULZBOT_BLTouch)
+    #if defined (LULZBOT_LONG_BED)
+        #define LULZBOT_GRID_MAX_POINTS_X            4
+        #define LULZBOT_GRID_MAX_POINTS_Y            8
+    #else
+        #define LULZBOT_GRID_MAX_POINTS_X            3
+        #define LULZBOT_GRID_MAX_POINTS_Y            3
+    #endif
+#else
+    #define LULZBOT_GRID_MAX_POINTS_X            2
+    #define LULZBOT_GRID_MAX_POINTS_Y            2
 #endif
 
 /* Make sure Marlin allows probe points outside of the bed area */
@@ -874,19 +926,30 @@
 #endif // LULZBOT_USE_AUTOLEVELING
 
 #define LULZBOT_MULTIPLE_PROBING              2
-#define LULZBOT_X_PROBE_OFFSET_FROM_EXTRUDER  0
-#define LULZBOT_Y_PROBE_OFFSET_FROM_EXTRUDER  0
-#define LULZBOT_Z_PROBE_OFFSET_RANGE_MIN      -2
+
+#if defined(LULZBOT_BLTouch)
+    #define LULZBOT_X_PROBE_OFFSET_FROM_EXTRUDER  -38
+    #define LULZBOT_Y_PROBE_OFFSET_FROM_EXTRUDER  10
+#else
+    #define LULZBOT_X_PROBE_OFFSET_FROM_EXTRUDER  0
+    #define LULZBOT_Y_PROBE_OFFSET_FROM_EXTRUDER  0
+#endif
+#define LULZBOT_Z_PROBE_OFFSET_RANGE_MIN      -7
 #define LULZBOT_Z_PROBE_OFFSET_RANGE_MAX      5
-#define LULZBOT_XY_PROBE_SPEED                6000
-#define LULZBOT_Z_PROBE_SPEED_SLOW           (1*60)
+#define LULZBOT_XY_PROBE_SPEED                (60*60)
+#if defined (LULZBOT_BLTouch)
+  #define LULZBOT_Z_PROBE_SPEED_SLOW           (10*60)
+  #define LULZBOT_Z_CLEARANCE_BETWEEN_PROBES    3
+#else
+  #define LULZBOT_Z_PROBE_SPEED_SLOW           (1*60)
+  #define LULZBOT_Z_CLEARANCE_BETWEEN_PROBES    5
+#endif
 #if defined(LULZBOT_USE_Z_BELT)
     #define LULZBOT_Z_PROBE_SPEED_FAST       (20*60)
 #else
     #define LULZBOT_Z_PROBE_SPEED_FAST       (8*60)
 #endif
 #define LULZBOT_Z_CLEARANCE_DEPLOY_PROBE      5
-#define LULZBOT_Z_CLEARANCE_BETWEEN_PROBES    5
 #define LULZBOT_MIN_PROBE_EDGE_DISABLED
 
 /* We need to disable the extruder motor during probing as
@@ -967,7 +1030,7 @@
 #if defined(TOOLHEAD_Gladiola_SingleExtruder) || \
     defined(TOOLHEAD_Albatross_Flexystruder) || \
     defined(TOOLHEAD_Finch_Aerostruder)
-    
+
     #define LULZBOT_EXTRUDERS                  1
     #define LULZBOT_TOOLHEAD_X_MAX_ADJ         3  //was0   2
     #define LULZBOT_TOOLHEAD_X_MIN_ADJ         -9 //was 0
@@ -975,7 +1038,7 @@
     #define LULZBOT_TOOLHEAD_Y_MIN_ADJ         0  //was 0,-2 -15
     #define LULZBOT_TOOLHEAD_Z_MAX_ADJ         -1.4 //was -3
     #define LULZBOT_TOOLHEAD_Z_MIN_ADJ         0
-    
+
 
     #if defined(LULZBOT_USE_EINSY_RETRO) || \
         defined(LULZBOT_USE_ARCHIM2) || \
@@ -1185,83 +1248,96 @@
     defined(TOOLHEAD_Lutefisk_M175) || \
     defined(TOOLHEAD_H175) || \
     defined(TOOLHEAD_Lutefisk_M175v2) || \
-    defined(TOOLHEAD_Universal_ToolHead) \
-   
-   #if defined(TOOLHEAD_Lutefisk_M175) 
-   
-    #if defined(LULZBOT_Gladiola_Mini) || \
-        defined(LULZBOT_Gladiola_MiniLCD)
-      #define LULZBOT_EXTRUDERS                  1
-      #define LULZBOT_TOOLHEAD_X_MAX_ADJ         -1    
-      #define LULZBOT_TOOLHEAD_X_MIN_ADJ         -6
-      #define LULZBOT_TOOLHEAD_Y_MAX_ADJ         -12
-      #define LULZBOT_TOOLHEAD_Y_MIN_ADJ         0
-      #define LULZBOT_TOOLHEAD_Z_MAX_ADJ         0 
-      #define LULZBOT_TOOLHEAD_Z_MIN_ADJ         0  
-      #define LULZBOT_MOTOR_CURRENT_E          960 // mA
-   #endif
-   #if defined(LULZBOT_Hibiscus_Mini2)
-    #define LULZBOT_EXTRUDERS                  1
-    #define LULZBOT_TOOLHEAD_X_MAX_ADJ         -1    
-    #define LULZBOT_TOOLHEAD_X_MIN_ADJ         -6
-    #define LULZBOT_TOOLHEAD_Y_MAX_ADJ         -13
-    #define LULZBOT_TOOLHEAD_Y_MIN_ADJ         0
-    #define LULZBOT_TOOLHEAD_Z_MAX_ADJ         0 
-    #define LULZBOT_TOOLHEAD_Z_MIN_ADJ         0  
-    #define LULZBOT_MOTOR_CURRENT_E          960 // mA
-   #endif
-   #if defined(LULZBOT_Redgum_TAZWorkhorse)
-    #define LULZBOT_EXTRUDERS                  1
-    #define LULZBOT_TOOLHEAD_X_MAX_ADJ         -5    
-    #define LULZBOT_TOOLHEAD_X_MIN_ADJ         -5
-    #define LULZBOT_TOOLHEAD_Y_MAX_ADJ         0
-    #define LULZBOT_TOOLHEAD_Y_MIN_ADJ         -13
-    #define LULZBOT_TOOLHEAD_Z_MAX_ADJ         1.5 
-    #define LULZBOT_TOOLHEAD_Z_MIN_ADJ         0  
-    #define LULZBOT_MOTOR_CURRENT_E          960 // mA
-   #endif
-   #if defined(LULZBOT_Quiver_TAZPro)
-    #define LULZBOT_EXTRUDERS                  1
-    #define LULZBOT_TOOLHEAD_X_MAX_ADJ         -3 
-    #define LULZBOT_TOOLHEAD_X_MIN_ADJ         -7
-    #define LULZBOT_TOOLHEAD_Y_MAX_ADJ         -10 
-    #define LULZBOT_TOOLHEAD_Y_MIN_ADJ         0 
-    #define LULZBOT_TOOLHEAD_Z_MAX_ADJ         0 
-    #define LULZBOT_TOOLHEAD_Z_MIN_ADJ         0  
-    #define LULZBOT_MOTOR_CURRENT_E          960 // mA
-   #endif
-      #if defined(LULZBOT_Gladiator_TAZProXT)
-    #define LULZBOT_EXTRUDERS                  1
-    #define LULZBOT_TOOLHEAD_X_MAX_ADJ         -3 
-    #define LULZBOT_TOOLHEAD_X_MIN_ADJ         -7
-    #define LULZBOT_TOOLHEAD_Y_MAX_ADJ         -10 
-    #define LULZBOT_TOOLHEAD_Y_MIN_ADJ         0 
-    #define LULZBOT_TOOLHEAD_Z_MAX_ADJ         0 
-    #define LULZBOT_TOOLHEAD_Z_MIN_ADJ         0  
-    #define LULZBOT_MOTOR_CURRENT_E          960 // mA
-   #endif
-   #if defined(LULZBOT_Juniper_TAZ5)
-    #define LULZBOT_EXTRUDERS                  1
-    #define LULZBOT_TOOLHEAD_X_MAX_ADJ         0    
-    #define LULZBOT_TOOLHEAD_X_MIN_ADJ         0
-    #define LULZBOT_TOOLHEAD_Y_MAX_ADJ         0
-    #define LULZBOT_TOOLHEAD_Y_MIN_ADJ         0
-    #define LULZBOT_TOOLHEAD_Z_MAX_ADJ         0 
-    #define LULZBOT_TOOLHEAD_Z_MIN_ADJ         0  
-    #define LULZBOT_MOTOR_CURRENT_E          960 // mA
-    #define LULZBOT_INVERT_E0_DIR              true
-   #endif
-   #if defined(LULZBOT_Oliveoil_TAZ6)
-    #define LULZBOT_EXTRUDERS                  1
-    #define LULZBOT_TOOLHEAD_X_MAX_ADJ         -5    
-    #define LULZBOT_TOOLHEAD_X_MIN_ADJ         -7
-    #define LULZBOT_TOOLHEAD_Y_MAX_ADJ        -12
-    #define LULZBOT_TOOLHEAD_Y_MIN_ADJ         0
-    #define LULZBOT_TOOLHEAD_Z_MAX_ADJ         2  
-    #define LULZBOT_TOOLHEAD_Z_MIN_ADJ         0  
-    #define LULZBOT_MOTOR_CURRENT_E          960 // mA
-   #endif
-  #else
+    defined(TOOLHEAD_Legacy_Universal) \
+
+    #if defined(TOOLHEAD_Lutefisk_M175)
+
+        #if defined(LULZBOT_Gladiola_Mini) || defined(LULZBOT_Gladiola_MiniLCD)
+            #define LULZBOT_EXTRUDERS                  1
+            #define LULZBOT_TOOLHEAD_X_MAX_ADJ        -1
+            #define LULZBOT_TOOLHEAD_X_MIN_ADJ        -6
+            #define LULZBOT_TOOLHEAD_Y_MAX_ADJ        -12
+            #define LULZBOT_TOOLHEAD_Y_MIN_ADJ         0
+            #define LULZBOT_TOOLHEAD_Z_MAX_ADJ         0
+            #define LULZBOT_TOOLHEAD_Z_MIN_ADJ         0
+            #define LULZBOT_MOTOR_CURRENT_E            960 // mA
+        #endif
+        #if defined(LULZBOT_Hibiscus_Mini2)
+            #define LULZBOT_EXTRUDERS                  1
+            #define LULZBOT_TOOLHEAD_X_MAX_ADJ        -1
+            #define LULZBOT_TOOLHEAD_X_MIN_ADJ        -6
+            #define LULZBOT_TOOLHEAD_Y_MAX_ADJ        -13
+            #define LULZBOT_TOOLHEAD_Y_MIN_ADJ         0
+            #define LULZBOT_TOOLHEAD_Z_MAX_ADJ         0
+            #define LULZBOT_TOOLHEAD_Z_MIN_ADJ         0
+            #define LULZBOT_MOTOR_CURRENT_E            960 // mA
+        #endif
+        #if defined(LULZBOT_Redgum_TAZWorkhorse)
+            #define LULZBOT_EXTRUDERS                  1
+            #define LULZBOT_TOOLHEAD_X_MAX_ADJ        -5
+            #define LULZBOT_TOOLHEAD_X_MIN_ADJ        -5
+            #define LULZBOT_TOOLHEAD_Y_MAX_ADJ         0
+            #define LULZBOT_TOOLHEAD_Y_MIN_ADJ        -13
+            #define LULZBOT_TOOLHEAD_Z_MAX_ADJ         1.5
+            #define LULZBOT_TOOLHEAD_Z_MIN_ADJ         0
+            #define LULZBOT_MOTOR_CURRENT_E            960 // mA
+        #endif
+        #if defined(LULZBOT_Quiver_TAZPro)
+            #define LULZBOT_EXTRUDERS                  1
+            #define LULZBOT_TOOLHEAD_X_MAX_ADJ        -3
+            #define LULZBOT_TOOLHEAD_X_MIN_ADJ        -7
+            #define LULZBOT_TOOLHEAD_Y_MAX_ADJ        -10
+            #define LULZBOT_TOOLHEAD_Y_MIN_ADJ         0
+            #define LULZBOT_TOOLHEAD_Z_MAX_ADJ         0
+            #define LULZBOT_TOOLHEAD_Z_MIN_ADJ         0
+            #define LULZBOT_MOTOR_CURRENT_E            960 // mA
+        #endif
+        #if defined(LULZBOT_Gladiator_TAZProXT)
+            #define LULZBOT_EXTRUDERS                  1
+            #define LULZBOT_TOOLHEAD_X_MAX_ADJ        -3
+            #define LULZBOT_TOOLHEAD_X_MIN_ADJ        -7
+            #define LULZBOT_TOOLHEAD_Y_MAX_ADJ        -10
+            #define LULZBOT_TOOLHEAD_Y_MIN_ADJ         0
+            #define LULZBOT_TOOLHEAD_Z_MAX_ADJ         0
+            #define LULZBOT_TOOLHEAD_Z_MIN_ADJ         0
+            #define LULZBOT_MOTOR_CURRENT_E            960 // mA
+        #endif
+        #if defined(LULZBOT_Juniper_TAZ5)
+            #define LULZBOT_EXTRUDERS                  1
+            #define LULZBOT_TOOLHEAD_X_MAX_ADJ         0
+            #define LULZBOT_TOOLHEAD_X_MIN_ADJ         0
+            #define LULZBOT_TOOLHEAD_Y_MAX_ADJ         0
+            #define LULZBOT_TOOLHEAD_Y_MIN_ADJ         0
+            #define LULZBOT_TOOLHEAD_Z_MAX_ADJ         0
+            #define LULZBOT_TOOLHEAD_Z_MIN_ADJ         0
+            #define LULZBOT_MOTOR_CURRENT_E            960 // mA
+            #define LULZBOT_INVERT_E0_DIR              true
+        #endif
+        #if defined(LULZBOT_Oliveoil_TAZ6)
+            #define LULZBOT_EXTRUDERS                  1
+            #define LULZBOT_TOOLHEAD_X_MAX_ADJ        -5
+            #define LULZBOT_TOOLHEAD_X_MIN_ADJ        -7
+            #define LULZBOT_TOOLHEAD_Y_MAX_ADJ        -12
+            #define LULZBOT_TOOLHEAD_Y_MIN_ADJ         0
+            #define LULZBOT_TOOLHEAD_Z_MAX_ADJ         2
+            #define LULZBOT_TOOLHEAD_Z_MIN_ADJ         0
+            #define LULZBOT_MOTOR_CURRENT_E            960 // mA
+        #endif
+    #else
+        #define LULZBOT_EXTRUDERS                  1
+        #define LULZBOT_TOOLHEAD_X_MAX_ADJ         0
+        #define LULZBOT_TOOLHEAD_X_MIN_ADJ         0
+        #define LULZBOT_TOOLHEAD_Y_MAX_ADJ         0
+        #define LULZBOT_TOOLHEAD_Y_MIN_ADJ         0
+        #define LULZBOT_TOOLHEAD_Z_MAX_ADJ         0
+        #define LULZBOT_TOOLHEAD_Z_MIN_ADJ         0
+        #define LULZBOT_MOTOR_CURRENT_E            960 // mA
+        #define TOOL_HEAD_ID                       1
+    #endif
+
+#endif
+
+#if defined(TOOLHEAD_Galaxy_Series)
     #define LULZBOT_EXTRUDERS                  1
     #define LULZBOT_TOOLHEAD_X_MAX_ADJ         0
     #define LULZBOT_TOOLHEAD_X_MIN_ADJ         0
@@ -1269,8 +1345,8 @@
     #define LULZBOT_TOOLHEAD_Y_MIN_ADJ         0
     #define LULZBOT_TOOLHEAD_Z_MAX_ADJ         0
     #define LULZBOT_TOOLHEAD_Z_MIN_ADJ         0
-    #define LULZBOT_MOTOR_CURRENT_E          960 // mA
-  #endif
+    #define LULZBOT_MOTOR_CURRENT_E            750 // mA
+    #define TOOL_HEAD_ID                       1
 #endif
 
 #if defined(TOOLHEAD_CecropiaSilk_SingleExtruderAeroV2)
@@ -1356,14 +1432,33 @@
     #define LULZBOT_UNIVERSAL_MOUNT
 #endif
 
-#if defined(TOOLHEAD_Universal_ToolHead)
-    #define LULZBOT_LCD_TOOLHEAD_NAME              "Universal"
+#if defined(TOOLHEAD_Legacy_Universal)
+    #define LULZBOT_LCD_TOOLHEAD_NAME              "Legacy Universal"
 //          16 chars max                            ^^^^^^^^^^^^^^^
-    #define LULZBOT_M115_EXTRUDER_TYPE              "Universal"
+    #define LULZBOT_M115_EXTRUDER_TYPE              "Legacy Universal"
     #define LULZBOT_X_MAX_ENDSTOP_INVERTING        LULZBOT_NORMALLY_CLOSED_ENDSTOP
     #define LULZBOT_E3D_Titan_Aero_V6
     #define LULZBOT_E_STEPS                        420
     #define LULZBOT_UNIVERSAL_MOUNT
+#endif
+
+#if defined(TOOLHEAD_Galaxy_Series)
+
+    #define LULZBOT_LCD_TOOLHEAD_NAME              "Galaxy Series"
+//          16 chars max                            ^^^^^^^^^^^^^^^
+    #define LULZBOT_M115_EXTRUDER_TYPE              "Galaxy Series"
+    #define LULZBOT_X_MAX_ENDSTOP_INVERTING        LULZBOT_NORMALLY_CLOSED_ENDSTOP
+    #define LULZBOT_E3D_Titan_Aero_V6
+    #define LULZBOT_E_STEPS                        410
+    #define LULZBOT_UNIVERSAL_MOUNT
+    #define LULZBOT_EXTRUDERS                  1
+    #define LULZBOT_TOOLHEAD_X_MAX_ADJ         0
+    #define LULZBOT_TOOLHEAD_X_MIN_ADJ         0
+    #define LULZBOT_TOOLHEAD_Y_MAX_ADJ         0
+    #define LULZBOT_TOOLHEAD_Y_MIN_ADJ         0
+    #define LULZBOT_TOOLHEAD_Z_MAX_ADJ         0
+    #define LULZBOT_TOOLHEAD_Z_MIN_ADJ         0
+    #define LULZBOT_MOTOR_CURRENT_E            750 // mA
 #endif
 
 // Using the V2 toolheads on the TAZ and older Minis requires an
@@ -1408,6 +1503,7 @@
     #define LULZBOT_NUM_SERVOS                      2
     #define LULZBOT_SERVO_DELAY                    {1000, 1000}
     #define LULZBOT_SWITCHING_NOZZLE
+    #define LULZBOT_SWITCHING_NOZZLE_E0_SERVO_NR   0
     #define LULZBOT_SWITCHING_NOZZLE_E1_SERVO_NR   1
     #define LULZBOT_SWITCHING_NOZZLE_SERVO_ANGLES  { 55,   120}
     #define LULZBOT_SWITCHING_NOZZLE_OPPOSING_SERVOS
@@ -1421,6 +1517,113 @@
     #define LULZBOT_MOTOR_CURRENT_E1               960 // mA
 #endif /* TOOLHEAD_Quiver_DualExtruder */
 
+#if defined(TOOLHEAD_Twin_Nebula_175)
+    #define LULZBOT_LCD_TOOLHEAD_NAME              "Twin Nebula 1.75"
+//          16 chars max                            ^^^^^^^^^^^^^^^
+    #define LULZBOT_M115_EXTRUDER_TYPE             "Twin Nebula 1.75"
+    #define LULZBOT_TOOLHEAD_X_MAX_ADJ             -12
+    #define LULZBOT_TOOLHEAD_X_MIN_ADJ             -12
+    #define LULZBOT_TOOLHEAD_Y_MAX_ADJ             -31
+    #define LULZBOT_TOOLHEAD_Y_MIN_ADJ             -23
+    #define LULZBOT_TOOLHEAD_Z_MAX_ADJ             -8
+    #define LULZBOT_TOOLHEAD_Z_MIN_ADJ             -8
+    #define LULZBOT_EXTRUDERS                       2
+    #define LULZBOT_TOOLCHANGE_ZRAISE               0
+    #define LULZBOT_NUM_SERVOS                      2
+    #define LULZBOT_SERVO_DELAY                    {500, 500}
+    #define LULZBOT_SWITCHING_NOZZLE
+    #define LULZBOT_SWITCHING_NOZZLE_E0_SERVO_NR   0
+    #define LULZBOT_SWITCHING_NOZZLE_E1_SERVO_NR   1
+    #define LULZBOT_SWITCHING_NOZZLE_SERVO_ANGLES  { 75,   125}
+    #define LULZBOT_SWITCHING_NOZZLE_OPPOSING_SERVOS
+    #define LULZBOT_HOTEND_OFFSET_X                {0.0, 44}
+    #define LULZBOT_HOTEND_OFFSET_Y                {0.0,  0}//M301 E1 P16.68 I1.07 D64.7
+    #define LULZBOT_E_STEPS                        410
+    #define LULZBOT_X_MAX_ENDSTOP_INVERTING        LULZBOT_NO_ENDSTOP
+    #define LULZBOT_SLICE_MOS_PID
+    #define LULZBOT_TEMP_SENSOR_1                  5
+    #define LULZBOT_MOTOR_CURRENT_E0               750 // mA
+    #define LULZBOT_MOTOR_CURRENT_E1               750 // mA
+    #define SWITCHING_NOZZLE
+#endif /* TOOLHEAD_Twin_Nebula_175 */
+
+#if defined(TOOLHEAD_Twin_Nebula_285)
+    #define LULZBOT_LCD_TOOLHEAD_NAME              "Twin Nebula 2.85"
+//          16 chars max                            ^^^^^^^^^^^^^^^
+    #define LULZBOT_M115_EXTRUDER_TYPE             "Twin Nebula 2.85"
+    #define LULZBOT_TOOLHEAD_X_MAX_ADJ             -12
+    #define LULZBOT_TOOLHEAD_X_MIN_ADJ             -12
+    #define LULZBOT_TOOLHEAD_Y_MAX_ADJ             -31
+    #define LULZBOT_TOOLHEAD_Y_MIN_ADJ             -23
+    #define LULZBOT_TOOLHEAD_Z_MAX_ADJ             -8
+    #define LULZBOT_TOOLHEAD_Z_MIN_ADJ             -8
+    #define LULZBOT_EXTRUDERS                       2
+    #define LULZBOT_TOOLCHANGE_ZRAISE               0
+    #define LULZBOT_NUM_SERVOS                      2
+    #define LULZBOT_SERVO_DELAY                    {500, 500}
+    #define LULZBOT_SWITCHING_NOZZLE
+    #define LULZBOT_SWITCHING_NOZZLE_E0_SERVO_NR   0
+    #define LULZBOT_SWITCHING_NOZZLE_E1_SERVO_NR   1
+    #define LULZBOT_SWITCHING_NOZZLE_SERVO_ANGLES  { 75,   125}
+    #define LULZBOT_SWITCHING_NOZZLE_OPPOSING_SERVOS
+    #define LULZBOT_HOTEND_OFFSET_X                {0.0, 44}
+    #define LULZBOT_HOTEND_OFFSET_Y                {0.0,  0}//M301 E1 P16.68 I1.07 D64.7
+    #define LULZBOT_E_STEPS                        439
+    #define LULZBOT_X_MAX_ENDSTOP_INVERTING        LULZBOT_NO_ENDSTOP
+    #define LULZBOT_SLICE_MOS_PID
+    #define LULZBOT_TEMP_SENSOR_1                  5
+    #define LULZBOT_MOTOR_CURRENT_E0               850 // mA
+    #define LULZBOT_MOTOR_CURRENT_E1               850 // mA
+    #define SWITCHING_NOZZLE
+#endif /* TOOLHEAD_Twin_Nebula_285 */
+
+#if defined(TOOLHEAD_MUSKELLUNGE)
+    #define LULZBOT_LCD_TOOLHEAD_NAME              "MUSK 0.5mm"
+//          16 chars max                            ^^^^^^^^^^^^^^^
+    #define LULZBOT_M115_EXTRUDER_TYPE              "MUSKY"
+    #define LULZBOT_X_MAX_ENDSTOP_INVERTING        LULZBOT_NORMALLY_CLOSED_ENDSTOP
+    #define LULZBOT_E3D_Titan_Aero_V6
+    #define LULZBOT_E_STEPS                        492.45
+    #define LULZBOT_EXTRUDERS                  1
+    #define LULZBOT_TOOLHEAD_X_MAX_ADJ        -30
+    #define LULZBOT_TOOLHEAD_X_MIN_ADJ         0
+    #define LULZBOT_TOOLHEAD_Y_MAX_ADJ         0
+    #define LULZBOT_TOOLHEAD_Y_MIN_ADJ         0
+    #define LULZBOT_TOOLHEAD_Z_MAX_ADJ         0
+    #define LULZBOT_TOOLHEAD_Z_MIN_ADJ         0
+    #define LULZBOT_MOTOR_CURRENT_E            960 // mA
+#endif
+
+#if defined(TOOLHEAD_whirlystruder)
+    #define LULZBOT_LCD_TOOLHEAD_NAME              "Whirlystruder"
+//          16 chars max                            ^^^^^^^^^^^^^^^
+    #define LULZBOT_M115_EXTRUDER_TYPE             "Whirlystruder"
+    #define LULZBOT_TOOLHEAD_X_MAX_ADJ             0
+    #define LULZBOT_TOOLHEAD_X_MIN_ADJ             0
+    #define LULZBOT_TOOLHEAD_Y_MAX_ADJ             0
+    #define LULZBOT_TOOLHEAD_Y_MIN_ADJ             0
+    #define LULZBOT_TOOLHEAD_Z_MAX_ADJ            -105.9
+    #define LULZBOT_TOOLHEAD_Z_MIN_ADJ             0
+    #define LULZBOT_EXTRUDERS                      2
+    #define LULZBOT_TOOLCHANGE_ZRAISE              0
+    #define LULZBOT_NUM_SERVOS                     2
+    #define LULZBOT_SERVO_DELAY                   {500, 500}
+    #define LULZBOT_SWITCHING_NOZZLE
+    #define LULZBOT_SWITCHING_NOZZLE_E0_SERVO_NR   1
+    #define LULZBOT_SWITCHING_NOZZLE_E1_SERVO_NR   0
+    #define LULZBOT_SWITCHING_NOZZLE_SERVO_ANGLES  { 75,   125}
+    #define LULZBOT_SWITCHING_NOZZLE_OPPOSING_SERVOS
+    #define LULZBOT_HOTEND_OFFSET_X               {0.0, 44}
+    #define LULZBOT_HOTEND_OFFSET_Y               {0.0,  0}//M301 E1 P16.68 I1.07 D64.7
+    #define LULZBOT_E_STEPS                        868
+    #define LULZBOT_X_MAX_ENDSTOP_INVERTING        LULZBOT_NO_ENDSTOP
+    #define LULZBOT_SLICE_MOS_PID
+    #define LULZBOT_TEMP_SENSOR_1                  3
+    #define LULZBOT_MOTOR_CURRENT_E0               850 // mA
+    #define LULZBOT_MOTOR_CURRENT_E1               850 // mA
+    #define SWITCHING_NOZZLE
+    #define LULZBOT_SLOW_PWM_HEATERS
+#endif /* TOOLHEAD_whirlystruder */
 /********************************* OTHER TOOLHEADS ***************************/
 
 #if defined(TOOLHEAD_KangarooPaw_SingleExtruder)
@@ -1480,14 +1683,27 @@
         #define LULZBOT_CALIBRATION_MEASURE_FRONT
     #endif
 
-#elif defined(LULZBOT_IS_TAZ) && defined(LULZBOT_USE_Z_BELT)
+#elif defined(LULZBOT_IS_TAZ) && defined(LULZBOT_USE_Z_BELT) && !defined(LULZBOT_LONG_BED)
     #ifdef LULZBOT_CALIBRATE_ON_CUBE
         #define LULZBOT_CALIBRATION_OBJECT_DIMENSIONS              {  10.0,  10.0,  10.0} // mm
         #define LULZBOT_CALIBRATION_OBJECT_CENTER                  { 261.0, -22.0,  -2.0} // mm
 
         #define LULZBOT_CALIBRATION_OBJECT_TOP_CENTER_MEASUREMENT
         #define LULZBOT_CALIBRATION_MEASURE_RIGHT
-        #if defined(TOOLHEAD_Quiver_DualExtruder)
+        #if ANY(TOOLHEAD_Quiver_DualExtruder, TOOLHEAD_Twin_Nebula_175, TOOLHEAD_Twin_Nebula_285)
+            #define LULZBOT_CALIBRATION_MEASURE_FRONT
+        #endif
+        #define LULZBOT_CALIBRATION_MEASURE_LEFT
+        #define LULZBOT_CALIBRATION_MEASURE_BACK
+    #endif
+#elif defined(LULZBOT_IS_TAZ) && defined(LULZBOT_USE_Z_BELT) && defined(LULZBOT_LONG_BED)
+    #ifdef LULZBOT_CALIBRATE_ON_CUBE
+        #define LULZBOT_CALIBRATION_OBJECT_DIMENSIONS              {  10.0,  10.0,  10.0} // mm
+        #define LULZBOT_CALIBRATION_OBJECT_CENTER                  { 263.5, -17.5,  -2.0} // mm
+
+        #define LULZBOT_CALIBRATION_OBJECT_TOP_CENTER_MEASUREMENT
+        #define LULZBOT_CALIBRATION_MEASURE_RIGHT
+        #if ANY(TOOLHEAD_Quiver_DualExtruder, TOOLHEAD_Twin_Nebula_175, TOOLHEAD_Twin_Nebula_285)
             #define LULZBOT_CALIBRATION_MEASURE_FRONT
         #endif
         #define LULZBOT_CALIBRATION_MEASURE_LEFT
@@ -1514,25 +1730,31 @@
 /*************************** TEMPERATURE SETTINGS *****************************/
 
 #if defined(LULZBOT_NO_EXTRUDER_HEATER)
-    #define LULZBOT_EXTRUDE_MINTEMP                      0
-    #define FAN_PIN                                     -1
+    #define LULZBOT_EXTRUDE_MINTEMP                 0
+    #define FAN_PIN                                -1
 #else
     #define LULZBOT_PREVENT_COLD_EXTRUSION
-    #define LULZBOT_EXTRUDE_MINTEMP                    120
+    #define LULZBOT_EXTRUDE_MINTEMP                 120
 #endif
 
-#define LULZBOT_TEMP_SENSOR_0                        5
-#define LULZBOT_TEMP_SENSOR_BED                      7
+#define LULZBOT_TEMP_SENSOR_0                       5
+#define LULZBOT_TEMP_SENSOR_BED                     7
 
-#define LULZBOT_TEMP_RESIDENCY_TIME                  1
+#define LULZBOT_TEMP_RESIDENCY_TIME                 1
 #define LULZBOT_TEMP_HYSTERESIS                     10
 #define LULZBOT_TEMP_WINDOW                         10
 
-#define LULZBOT_TEMP_BED_RESIDENCY_TIME              1
-#define LULZBOT_TEMP_BED_HYSTERESIS                  5
-#define LULZBOT_TEMP_BED_WINDOW                      5
+#define LULZBOT_TEMP_BED_RESIDENCY_TIME             1
+#define LULZBOT_TEMP_BED_HYSTERESIS                 5
+#define LULZBOT_TEMP_BED_WINDOW                     5
 
-#define LULZBOT_HEATER_MAXTEMP                     305
+#define LULZBOT_HEATER_MAXTEMP                      305
+
+#if DISABLED(LULZBOT_LONG_BED)
+    #define LULZBOT_BED_MAXTEMP                     150
+#else
+    #define LULZBOT_BED_MAXTEMP                     95     // Max settable temp to 85 and allow for 10 degrees before thermal runaway
+#endif
 
 #define LULZBOT_THERMAL_PROTECTION_PERIOD           15     // Seconds
 #define LULZBOT_THERMAL_PROTECTION_HYSTERESIS       30     // Degrees Celsius
@@ -1540,19 +1762,21 @@
 #define LULZBOT_THERMAL_PROTECTION_BED_PERIOD       15     // Seconds
 #define LULZBOT_THERMAL_PROTECTION_BED_HYSTERESIS   10     // Degrees Celsius
 
-#define LULZBOT_PREHEAT_1_TEMP_HOTEND              200     // PLA
+#define LULZBOT_PREHEAT_1_TEMP_HOTEND               200     // PLA
+
+#define LULZBOT_PROBING_HEATERS_OFF
 
 #if defined(LULZBOT_IS_MINI)
     // Heater current: 24V/5.5 Ohms = 4.4A
-    #define LULZBOT_MAX_BED_POWER      255  // limits duty cycle to bed; 255=full current
-    #define LULZBOT_WATCH_TEMP_PERIOD   20  // Seconds
-    #define LULZBOT_WATCH_TEMP_INCREASE  2  // Degrees Celsius
+    #define LULZBOT_MAX_BED_POWER       255  // limits duty cycle to bed; 255=full current
+    #define LULZBOT_WATCH_TEMP_PERIOD   20   // Seconds
+    #define LULZBOT_WATCH_TEMP_INCREASE 2    // Degrees Celsius
 #elif defined(LULZBOT_IS_TAZ)
     // Heater current: 24V/1.6 Ohms = 15A
     // Set Max Bed Power to 80% for a safety margin on the 15A fuse.
-    #define LULZBOT_MAX_BED_POWER      206  // limits duty cycle to bed; 255=full current
-    #define LULZBOT_WATCH_TEMP_PERIOD   40  // Seconds
-    #define LULZBOT_WATCH_TEMP_INCREASE 10  // Degrees Celsius
+    #define LULZBOT_MAX_BED_POWER       206  // limits duty cycle to bed; 255=full current
+    #define LULZBOT_WATCH_TEMP_PERIOD   40   // Seconds
+    #define LULZBOT_WATCH_TEMP_INCREASE 10   // Degrees Celsius
 #endif
 
 /******************************** HEATING ELEMENTS *****************************/
@@ -1585,7 +1809,7 @@
     #define charSK175_DEFAULT_Kp "26.47"
     #define charSK175_DEFAULT_Ki "2.32"
     #define charSK175_DEFAULT_Kd "75.56"
-   
+
   // SK285 Tool head (30W)
     #define SK285_DEFAULT_Kp 26.90           //NOTE: if values are changed, both sets need to be changed.
     #define SK285_DEFAULT_Ki 2.41
@@ -1598,7 +1822,7 @@
     #define H175_DEFAULT_Kp 27.58            //NOTE: if values are changed, both sets need to be changed.
     #define H175_DEFAULT_Ki 3.22
     #define H175_DEFAULT_Kd 65.66
-    #define charH175_DEFAULT_Kp "27.58" 
+    #define charH175_DEFAULT_Kp "27.58"
     #define charH175_DEFAULT_Ki "3.22"
     #define charH175_DEFAULT_Kd "65.66"
 
@@ -1610,57 +1834,86 @@
     #define charM175_DEFAULT_Ki "1.94"
     #define charM175_DEFAULT_Kd "63.59"
 
-  // HS & HSPLUS Tool heads  
+  // HS & HSPLUS Tool heads
     #define HSHSPLUS_DEFAULT_Kp 37.55        //NOTE: if values are changed, both sets need to be changed.
     #define HSHSPLUS_DEFAULT_Ki 5.39
     #define HSHSPLUS_DEFAULT_Kd 65.36
     #define charHSHSPLUS_DEFAULT_Kp "37.55"
     #define charHSHSPLUS_DEFAULT_Ki "5.39"
     #define charHSHSPLUS_DEFAULT_Kd "65.36"
-  
+
+  // MET175 Tool head (50W)
+    #define MET175_DEFAULT_Kp 17.50
+    #define MET175_DEFAULT_Ki 1.25
+    #define MET175_DEFAULT_Kd 65.50
+    #define charMET175_DEFAULT_Kp STRINGIFY(MET175_DEFAULT_Kp)
+    #define charMET175_DEFAULT_Ki STRINGIFY(MET175_DEFAULT_Ki)
+    #define charMET175_DEFAULT_Kd STRINGIFY(MET175_DEFAULT_Kd)
+
+  // MET285 Tool head (50W)
+    #define MET285_DEFAULT_Kp 17.50
+    #define MET285_DEFAULT_Ki 1.25
+    #define MET285_DEFAULT_Kd 59.30
+    #define charMET285_DEFAULT_Kp STRINGIFY(MET285_DEFAULT_Kp)
+    #define charMET285_DEFAULT_Ki STRINGIFY(MET285_DEFAULT_Ki)
+    #define charMET285_DEFAULT_Kd STRINGIFY(MET285_DEFAULT_Kd)
+
+  // AST285 Tool head (50W)
+    #define AST285_DEFAULT_Kp 14.37
+    #define AST285_DEFAULT_Ki 0.86
+    #define AST285_DEFAULT_Kd 60.41
+    #define charAST285_DEFAULT_Kp STRINGIFY(AST285_DEFAULT_Kp)
+    #define charAST285_DEFAULT_Ki STRINGIFY(AST285_DEFAULT_Ki)
+    #define charAST285_DEFAULT_Kd STRINGIFY(AST285_DEFAULT_Kd)
+
+
   #if ENABLED(PID_PARAMS_PER_HOTEND)
     // Specify between 1 and HOTENDS values per array.
     // If fewer than EXTRUDER values are provided, the last element will be repeated.
     #define LULZBOT_DEFAULT_Kp_LIST {  22.20,  22.20 }
     #define LULZBOT_DEFAULT_Ki_LIST {   1.08,   1.08 }
     #define LULZBOT_DEFAULT_Kd_LIST { 114.00, 114.00 }
-  
+
   #else
     // Sets default PID based on which printer/toolhead is selected
-    #if ENABLED(TAZ6) // Taz 6 Standard toolhead 
+    #if ENABLED(TAZ6) // Taz 6 Standard toolhead
       #define LULZBOT_DEFAULT_Kp  TAZ6_STD_DEFAULT_Kp
       #define LULZBOT_DEFAULT_Ki  TAZ6_STD_DEFAULT_Ki
       #define LULZBOT_DEFAULT_Kd  TAZ6_STD_DEFAULT_Kd
-    
+
     #elif ANY(TOOLHEAD_SL_SE_HE, LULZBOT_E3D_Titan_Aero_V6, LULZBOT_UNIVERSAL_TOOLHEAD)
       #define LULZBOT_DEFAULT_Kp  SLSEHE_DEFAULT_Kp
       #define LULZBOT_DEFAULT_Ki  SLSEHE_DEFAULT_Ki
-      #define LULZBOT_DEFAULT_Kd  SLSEHE_DEFAULT_Kd    
-    
+      #define LULZBOT_DEFAULT_Kd  SLSEHE_DEFAULT_Kd
+
     #elif ENABLED(TOOLHEAD_SK175)
       #define LULZBOT_DEFAULT_Kp  SK175_DEFAULT_Kp
       #define LULZBOT_DEFAULT_Ki  SK175_DEFAULT_Ki
       #define LULZBOT_DEFAULT_Kd  SK175_DEFAULT_Kd
-      
+
     #elif ENABLED(TOOLHEAD_SK285)
       #define LULZBOT_DEFAULT_Kp  SK285_DEFAULT_Kp
       #define LULZBOT_DEFAULT_Ki  SK285_DEFAULT_Ki
       #define LULZBOT_DEFAULT_Kd  SK285_DEFAULT_Kd
-    
+
     #elif ENABLED(TOOLHEAD_H175)
       #define LULZBOT_DEFAULT_Kp  H175_DEFAULT_Kp
       #define LULZBOT_DEFAULT_Ki  H175_DEFAULT_Ki
       #define LULZBOT_DEFAULT_Kd  H175_DEFAULT_Kd
-    
-    #elif ENABLED(TOOLHEAD_M175)
+
+    #elif ANY(TOOLHEAD_M175, LULZBOT_SLICE_MOS_PID)
       #define LULZBOT_DEFAULT_Kp  M175_DEFAULT_Kp
       #define LULZBOT_DEFAULT_Ki  M175_DEFAULT_Ki
       #define LULZBOT_DEFAULT_Kd  M175_DEFAULT_Kd
 
     #elif ANY(TOOLHEAD_HS_HSPLUS)
-      #define LULZBOT_DEFAULT_Kp  HSHSPLUS_DEFAULT_Kp 
-      #define LULZBOT_DEFAULT_Ki  HSHSPLUS_DEFAULT_Ki 
-      #define LULZBOT_DEFAULT_Kd  HSHSPLUS_DEFAULT_Kd 
+      #define LULZBOT_DEFAULT_Kp  HSHSPLUS_DEFAULT_Kp
+      #define LULZBOT_DEFAULT_Ki  HSHSPLUS_DEFAULT_Ki
+      #define LULZBOT_DEFAULT_Kd  HSHSPLUS_DEFAULT_Kd
+    #elif ENABLED(TOOLHEAD_whirlystruder)
+      #define LULZBOT_DEFAULT_Kp  19.3
+      #define LULZBOT_DEFAULT_Ki  2.1
+      #define LULZBOT_DEFAULT_Kd  44.6
     #endif
   #endif
 
@@ -1688,9 +1941,9 @@
 
 // Modular two piece bed (Mini 2+)
 #elif defined(LULZBOT_MINI_BED) && defined(LULZBOT_TWO_PIECE_BED)
-  #define LULZBOT_DEFAULT_bedKp                 384.33
+  #define LULZBOT_DEFAULT_bedKp                  384.33
   #define LULZBOT_DEFAULT_bedKi                  72.17
-  #define LULZBOT_DEFAULT_bedKd                 511.64
+  #define LULZBOT_DEFAULT_bedKd                  511.64
 #endif
 
 /************************** COOLING FAN CONFIGURATION ***************************/
@@ -1710,8 +1963,8 @@
 #endif
 
 #define LULZBOT_FAN_KICKSTART_TIME              100
-#define LULZBOT_FAN_MIN_PWM                      70
-#define LULZBOT_SOFT_PWM_SCALE                    4
+#define LULZBOT_FAN_MIN_PWM                     70
+#define LULZBOT_SOFT_PWM_SCALE                  4
 
 #define LULZBOT_USE_CONTROLLER_FAN
 #if defined(LULZBOT_USE_EINSY_RETRO)
@@ -1769,14 +2022,23 @@
     #define LULZBOT_STANDARD_X_BED_SIZE        280
     #define LULZBOT_STANDARD_Y_BED_SIZE        280
 
-#elif defined(LULZBOT_IS_TAZ) && defined(LULZBOT_USE_Z_BELT)
+#elif defined(LULZBOT_IS_TAZ) && defined(LULZBOT_USE_Z_BELT) && !defined(LULZBOT_LONG_BED)
     #define LULZBOT_STANDARD_X_MAX_POS         318
     #define LULZBOT_STANDARD_X_MIN_POS          -6
     #define LULZBOT_STANDARD_Y_MAX_POS         313
-    #define LULZBOT_STANDARD_Y_MIN_POS       -18.2//-15
+    #define LULZBOT_STANDARD_Y_MIN_POS       -17//-15
 
     #define LULZBOT_STANDARD_X_BED_SIZE        280
     #define LULZBOT_STANDARD_Y_BED_SIZE        280
+
+#elif defined(LULZBOT_IS_TAZ) && defined(LULZBOT_USE_Z_BELT) && defined(LULZBOT_LONG_BED)
+    #define LULZBOT_STANDARD_X_MAX_POS         318
+    #define LULZBOT_STANDARD_X_MIN_POS        -4.5
+    #define LULZBOT_STANDARD_Y_MAX_POS         613
+    #define LULZBOT_STANDARD_Y_MIN_POS        -18.2//-15
+
+    #define LULZBOT_STANDARD_X_BED_SIZE        280
+    #define LULZBOT_STANDARD_Y_BED_SIZE        570
 
 #elif defined(LULZBOT_IS_TAZ) && defined(LULZBOT_USE_Z_SCREW)
     #define LULZBOT_STANDARD_X_MAX_POS         300
@@ -1807,11 +2069,14 @@
 #elif defined(LULZBOT_IS_TAZ) && defined(LULZBOT_IS_XT) && defined(LULZBOT_USE_Z_BELT)
     #define LULZBOT_STANDARD_Z_MIN_POS          -2
     #define LULZBOT_STANDARD_Z_MAX_POS         599
-    
-#elif defined(LULZBOT_IS_TAZ) && defined(LULZBOT_USE_Z_BELT)
+
+#elif defined(LULZBOT_IS_TAZ) && defined(LULZBOT_USE_Z_BELT) && !defined(LULZBOT_LONG_BED)
     #define LULZBOT_STANDARD_Z_MIN_POS          -2
     #define LULZBOT_STANDARD_Z_MAX_POS         299
 
+#elif defined(LULZBOT_IS_TAZ) && defined(LULZBOT_USE_Z_BELT) && defined(LULZBOT_LONG_BED)
+    #define LULZBOT_STANDARD_Z_MIN_POS          -5
+    #define LULZBOT_STANDARD_Z_MAX_POS         287.2
 
 #endif
 
@@ -1923,7 +2188,7 @@
 // Enable linear advance, but leave K at zero so
 // it is not used unless the user requests it.
 #define LULZBOT_LIN_ADVANCE
-#define LULZBOT_LIN_ADVANCE_K 0.0
+#define LULZBOT_LIN_ADVANCE_K 0.05
 
 #define LULZBOT_NO_VOLUMETRICS
 
@@ -1932,7 +2197,7 @@
     #define LULZBOT_NUM_RUNOUT_SENSORS LULZBOT_EXTRUDERS
     #define LULZBOT_FILAMENT_RUNOUT_SCRIPT "M25\n"
 
-    #define LULZBOT_RUNOUT_DISTANCE_MM 14
+    #define LULZBOT_RUNOUT_DISTANCE_MM 20
     #define LULZBOT_FILAMENT_MOTION_SENSOR
 
     #define LULZBOT_ACTION_ON_FILAMENT_RUNOUT "pause: filament_runout"
@@ -2056,8 +2321,13 @@
 
 #if defined(LULZBOT_SENSORLESS_HOMING)
     #if defined(LULZBOT_IS_TAZ)
-        #define LULZBOT_X_STALL_SENSITIVITY 6
-        #define LULZBOT_Y_STALL_SENSITIVITY 5
+        #if defined (LULZBOT_LONG_BED)
+            #define LULZBOT_X_STALL_SENSITIVITY 6
+            #define LULZBOT_Y_STALL_SENSITIVITY 6
+        #else
+            #define LULZBOT_X_STALL_SENSITIVITY 6
+            #define LULZBOT_Y_STALL_SENSITIVITY 5
+        #endif
 
     #elif defined(LULZBOT_IS_MINI)
         #define LULZBOT_X_STALL_SENSITIVITY 4
@@ -2166,7 +2436,7 @@
     #define LULZBOT_LEFT_WIPE_Y2                       25
     #define LULZBOT_LEFT_WIPE_Z                        1
 
-#elif defined(LULZBOT_USE_AUTOLEVELING) && defined(LULZBOT_TAZ_BED)
+#elif ANY(LULZBOT_BLTouch, LULZBOT_USE_AUTOLEVELING) && defined(LULZBOT_TAZ_BED)
     // TAZ has a vertical wiping pad on the left side of the bed
     #define LULZBOT_LEFT_WIPE_X1                      -18
     #define LULZBOT_LEFT_WIPE_X2                      -18
@@ -2179,14 +2449,22 @@
     #endif
     #define LULZBOT_LEFT_WIPE_Z                        0
 
-    #if defined(LULZBOT_Quiver_TAZPro) || \
-    defined(LULZBOT_Gladiator_TAZProXT) 
-        // The Quiver has an wipe pad on the right side of the bed.
-        #define LULZBOT_RIGHT_WIPE_X1                   296
-        #define LULZBOT_RIGHT_WIPE_X2                   296
-        #define LULZBOT_RIGHT_WIPE_Y1                    95
-        #define LULZBOT_RIGHT_WIPE_Y2                    25
-        #define LULZBOT_RIGHT_WIPE_Z                      -2.5
+    #if ANY(LULZBOT_Quiver_TAZPro, LULZBOT_Gladiator_TAZProXT)
+        #if ENABLED(LULZBOT_LONG_BED)
+            // The Quiver has an wipe pad on the right side of the bed.
+            #define LULZBOT_RIGHT_WIPE_X1                    298
+            #define LULZBOT_RIGHT_WIPE_X2                    298
+            #define LULZBOT_RIGHT_WIPE_Y1                    95
+            #define LULZBOT_RIGHT_WIPE_Y2                    25
+            #define LULZBOT_RIGHT_WIPE_Z                    -2.5
+        #else
+            // The Quiver has an wipe pad on the right side of the bed.
+            #define LULZBOT_RIGHT_WIPE_X1                    295
+            #define LULZBOT_RIGHT_WIPE_X2                    295
+            #define LULZBOT_RIGHT_WIPE_Y1                    95
+            #define LULZBOT_RIGHT_WIPE_Y2                    25
+            #define LULZBOT_RIGHT_WIPE_Z                    -2.5
+        #endif
     #endif
 #endif
 
@@ -2240,14 +2518,18 @@ defined(LULZBOT_Gladiator_TAZProXT) && LULZBOT_EXTRUDERS == 1
 
 /*************************** REWIPE FUNCTIONALITY *******************************/
 
-#if defined(LULZBOT_USE_AUTOLEVELING)
+#if ANY(LULZBOT_BLTouch, LULZBOT_USE_AUTOLEVELING)
     //#define LULZBOT_DEBUG_MACROS // Uncomment to debug macro expansions
 
-    #define LULZBOT_G29_RETRY_AND_RECOVER
-    #define LULZBOT_G29_MAX_RETRIES         2
+    #if DISABLED(LULZBOT_BLTouch)
+        #define LULZBOT_G29_RETRY_AND_RECOVER
+        #define LULZBOT_G29_MAX_RETRIES         2
+        #define LULZBOT_NOZZLE_CLEAN_GOBACK_DISABLED
+    #endif
+
     #define LULZBOT_G29_HALT_ON_FAILURE
 
-    #define LULZBOT_NOZZLE_CLEAN_GOBACK_DISABLED
+
 
     // Limit on pushing into the bed
     #if defined(LULZBOT_IS_TAZ) && defined(LULZBOT_USE_Z_SCREW)
@@ -2276,8 +2558,8 @@ defined(LULZBOT_Gladiator_TAZProXT) && LULZBOT_EXTRUDERS == 1
         #define LULZBOT_REWIPE_E0 "T0\n" LULZBOT_WIPE_GCODE(LEFT)      /* Wipe nozzle */
     #endif
 
-    #if defined(LULZBOT_Quiver_TAZPro) && defined(TOOLHEAD_Quiver_DualExtruder) || \
-defined(LULZBOT_Gladiator_TAZProXT) && defined(TOOLHEAD_Quiver_DualExtruder)
+    #if defined(LULZBOT_Quiver_TAZPro) && ANY(TOOLHEAD_Quiver_DualExtruder, TOOLHEAD_Twin_Nebula_175, TOOLHEAD_Twin_Nebula_285) || \
+defined(LULZBOT_Gladiator_TAZProXT) && ANY(TOOLHEAD_Quiver_DualExtruder, TOOLHEAD_Twin_Nebula_175, TOOLHEAD_Twin_Nebula_285)
         #define LULZBOT_REWIPE_E1 \
             "G0 X150 F5000\n"                     /* Move over to switch extruders */ \
             "T1\n"                                /* Switch to second extruder */ \
@@ -2292,7 +2574,7 @@ defined(LULZBOT_Gladiator_TAZProXT) && defined(TOOLHEAD_Quiver_DualExtruder)
     #define LULZBOT_WIPE_SEQUENCE_COMMANDS \
         "M117 Hot End Heating...\n"               /* Status message */ \
         LULZBOT_WIPE_HEAT_TEMP                    /* Preheat extruders */ \
-        "G28 O1\n"                                /* Home if needed */ \
+        "G28 O\n"                                 /* Home if needed */ \
         "G1 Y25 Z10 F5000\n"                      /* Move to pad while heating */ \
         "M117 Rewiping nozzle\n"                  /* Status message */ \
         LULZBOT_REWIPE_E0                         /* Wipe first extruder */ \
@@ -2300,7 +2582,7 @@ defined(LULZBOT_Gladiator_TAZProXT) && defined(TOOLHEAD_Quiver_DualExtruder)
         "M106 S255 \n"                            /* Turn on fan to blow away fuzzies */ \
         "G0 X0 Y0\n"                              /* Move to probe corner while blowing */ \
         LULZBOT_WIPE_DONE_TEMP                    /* Drop to probe temp */ \
-        "M107\n"                                  /* Turn off fan */
+        "M107"                                    /* Turn off fan */
 
     #if defined(LULZBOT_USE_Z_BELT)
         #define LULZBOT_G29_RECOVER_COMMANDS \
@@ -2468,8 +2750,12 @@ defined(LULZBOT_Gladiator_TAZProXT) && defined(TOOLHEAD_Quiver_DualExtruder)
 #if defined(LULZBOT_USE_LEGACY_XY_STEPS)
     // Older printers had a fudge factor for ABS shrinkage.
     #define LULZBOT_XY_STEPS                      100.5
+#elif defined (LULZBOT_LONG_BED)
+  #define LULZBOT_X_STEPS                      100
+  #define LULZBOT_Y_STEPS                      160
 #else
     // In the Mini 2 and TAZ Pro going forward, use true XY steps.
+
     #define LULZBOT_XY_STEPS                      100
 #endif
 
@@ -2507,8 +2793,10 @@ defined(LULZBOT_Gladiator_TAZProXT) && defined(TOOLHEAD_Quiver_DualExtruder)
         #define LULZBOT_DEFAULT_TRAVEL_ACCELERATION 500
     #endif
 
-    #if !defined(LULZBOT_Z_PROBE_OFFSET_FROM_EXTRUDER)
-        #define LULZBOT_Z_PROBE_OFFSET_FROM_EXTRUDER -1.200
+    #if defined(LULZBOT_USE_Z_BELT) && !defined(LULZBOT_BLTouch)
+        #define LULZBOT_Z_PROBE_OFFSET_FROM_EXTRUDER  -1.2
+    #elif defined(LULZBOT_BLTouch)
+        #define LULZBOT_Z_PROBE_OFFSET_FROM_EXTRUDER  1.2
     #endif
 #endif
 
@@ -2543,7 +2831,11 @@ defined(LULZBOT_Gladiator_TAZProXT) && defined(TOOLHEAD_Quiver_DualExtruder)
 
 #elif defined(LULZBOT_IS_TAZ) && defined(LULZBOT_USE_Z_BELT)
     #define LULZBOT_DEFAULT_MAX_FEEDRATE          {300, 300, 25, 25}     // (mm/sec)
-    #define LULZBOT_DEFAULT_MAX_ACCELERATION      {9000,9000,200,9000}
+    #if defined LULZBOT_LONG_BED
+      #define LULZBOT_DEFAULT_MAX_ACCELERATION      {9000,500,200,9000}
+    #else
+      #define LULZBOT_DEFAULT_MAX_ACCELERATION      {9000,9000,200,9000}
+    #endif
     #define LULZBOT_Z_STEPS                       500
     #define LULZBOT_Z_MICROSTEPS                  16
 #endif
@@ -2561,10 +2853,18 @@ defined(LULZBOT_Gladiator_TAZProXT) && defined(TOOLHEAD_Quiver_DualExtruder)
     #define LULZBOT_MAX_MANUAL_FEEDRATE {300*60, 300*60, 300*60, LULZBOT_MANUAL_FEEDRATE_E*60} // (mm/min)
 #endif
 
-#if defined(LULZBOT_DISTINCT_E_FACTORS) && LULZBOT_EXTRUDERS == 2 && !defined(LULZBOT_SWITCHING_EXTRUDER)
-    #define LULZBOT_DEFAULT_AXIS_STEPS_PER_UNIT   {LULZBOT_XY_STEPS,LULZBOT_XY_STEPS,LULZBOT_Z_STEPS,LULZBOT_E_STEPS,LULZBOT_E_STEPS}
+#if defined(LULZBOT_XY_STEPS)
+  #if defined(LULZBOT_DISTINCT_E_FACTORS) && LULZBOT_EXTRUDERS == 2 && !defined(LULZBOT_SWITCHING_EXTRUDER)
+      #define LULZBOT_DEFAULT_AXIS_STEPS_PER_UNIT   {LULZBOT_XY_STEPS,LULZBOT_XY_STEPS,LULZBOT_Z_STEPS,LULZBOT_E_STEPS,LULZBOT_E_STEPS}
+  #else
+      #define LULZBOT_DEFAULT_AXIS_STEPS_PER_UNIT   {LULZBOT_XY_STEPS,LULZBOT_XY_STEPS,LULZBOT_Z_STEPS,LULZBOT_E_STEPS}
+  #endif
 #else
-    #define LULZBOT_DEFAULT_AXIS_STEPS_PER_UNIT   {LULZBOT_XY_STEPS,LULZBOT_XY_STEPS,LULZBOT_Z_STEPS,LULZBOT_E_STEPS}
+  #if defined(LULZBOT_DISTINCT_E_FACTORS) && LULZBOT_EXTRUDERS == 2 && !defined(LULZBOT_SWITCHING_EXTRUDER)
+      #define LULZBOT_DEFAULT_AXIS_STEPS_PER_UNIT   {LULZBOT_X_STEPS,LULZBOT_Y_STEPS,LULZBOT_Z_STEPS,LULZBOT_E_STEPS,LULZBOT_E_STEPS}
+  #else
+      #define LULZBOT_DEFAULT_AXIS_STEPS_PER_UNIT   {LULZBOT_X_STEPS,LULZBOT_Y_STEPS,LULZBOT_Z_STEPS,LULZBOT_E_STEPS}
+  #endif
 #endif
 
 #if defined(LULZBOT_USE_ARCHIM2)
@@ -2669,7 +2969,7 @@ defined(LULZBOT_Gladiator_TAZProXT) && defined(TOOLHEAD_Quiver_DualExtruder)
     #define MSG_SD_REMOVED  "Media removed"
 #endif
 
-#if defined(LULZBOT_USE_AUTOLEVELING) && (defined(LULZBOT_USE_REPRAP_LCD_DISPLAY) || defined(LULZBOT_USE_TOUCH_UI))
+#if ANY(LULZBOT_BLTouch, LULZBOT_USE_AUTOLEVELING) && (defined(LULZBOT_USE_REPRAP_LCD_DISPLAY) || defined(LULZBOT_USE_TOUCH_UI))
     #define LULZBOT_BABYSTEPPING
     #define LULZBOT_BABYSTEP_ZPROBE_OFFSET
     #define LULZBOT_BABYSTEP_XY

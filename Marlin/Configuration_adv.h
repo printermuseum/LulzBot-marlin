@@ -687,7 +687,7 @@
   // Define values for backlash distance and correction.
   // If BACKLASH_GCODE is enabled these values are the defaults.
   #define BACKLASH_DISTANCE_MM { 0, 0, 0 } // (mm)
-  #define BACKLASH_CORRECTION    0.0       // 0.0 = no correction; 1.0 = full correction
+  #define BACKLASH_CORRECTION    1.0       // 0.0 = no correction; 1.0 = full correction
 
   // Set BACKLASH_SMOOTHING_MM to spread backlash correction over multiple segments
   // to reduce print artifacts. (Enabling this is costly in memory and computation!)
@@ -765,8 +765,13 @@
 
   // Define pin which is read during calibration
   #ifndef CALIBRATION_PIN
-    #define CALIBRATION_PIN -1 // Override in pins.h or set to -1 to use your Z endstop
-    #define CALIBRATION_PIN_INVERTING false // Set to true to invert the pin
+    #if defined(LULZBOT_BLTouch)
+      #define CALIBRATION_PIN 31 // Override in pins.h or set to -1 to use your Z endstop
+      #define CALIBRATION_PIN_INVERTING true // Set to true to invert the pin
+    #else
+      #define CALIBRATION_PIN -1 // Override in pins.h or set to -1 to use your Z endstop
+      #define CALIBRATION_PIN_INVERTING false // Set to true to invert the pin
+    #endif
     //#define CALIBRATION_PIN_PULLDOWN
     #define CALIBRATION_PIN_PULLUP
   #endif
@@ -1794,7 +1799,7 @@
    * When disabled, Marlin will use spreadCycle stepping mode.
    */
   #define STEALTHCHOP_XY LULZBOT_STEALTHCHOP_XY
-  #define STEALTHCHOP_Z  LULZBOT_STEALTHCHOP_Z
+  //#define STEALTHCHOP_Z  LULZBOT_STEALTHCHOP_Z
   #define STEALTHCHOP_E
 
   /**
@@ -2306,8 +2311,8 @@
 /**
  * User-defined menu items that execute custom GCode
  */
-#if defined(TOOLHEAD_Universal_ToolHead)
-  #define CUSTOM_USER_MENUS 
+#if EITHER(TOOLHEAD_Legacy_Universal, TOOLHEAD_Galaxy_Series)
+  #define CUSTOM_USER_MENUS
 #endif
 #if ENABLED(CUSTOM_USER_MENUS)
   #define CUSTOM_USER_MENU_TITLE "Tool Heads"
@@ -2318,37 +2323,58 @@
   #define TAZ6_DEFAULT_PID "P28.79I1.91D108.51"
   #define DEFAULT_PID "P21.0I1.78D61.93"
 
-  #if ANY(TAZ6, Workhorse) //conversion to digipot units = ((mA-750)/5+135)
+  #if defined(Workhorse) //conversion to digipot units = ((mA-750)/5+135)
     #define E_CURRENT_Aero "160" //((875-750)/5+135) = 160
     #define E_CURRENT_Std  "135" //((750-750)/5+135) = 135
     #define E_CURRENT_BMG  "160" //((875-750)/5+135) = 160
+    #define E_CURRENT_LGX175 "135" //((750-750)/5+135) = 135
+    #define E_CURRENT_LGX285 "155" //((850-750)/5+135) = 155
   #else
     #define E_CURRENT_Aero "960"
     #define E_CURRENT_BMG  "960"
+    #define E_CURRENT_LGX175 "750"
+    #define E_CURRENT_LGX285 "850"
   #endif
 
+  #if defined(TOOLHEAD_Galaxy_Series)
+      #define MAIN_MENU_ITEM_1_DESC "Park for Tool Head Swap"
+      #define MAIN_MENU_ITEM_1_GCODE"G28O\nG0 X100 Y283 Z200"
 
-    #define MAIN_MENU_ITEM_1_DESC "M175v2|0.50mm|CRB CU"
-    #define MAIN_MENU_ITEM_1_GCODE "M92E415\nM301P" charM175_DEFAULT_Kp "I" charM175_DEFAULT_Ki "D" charM175_DEFAULT_Kd "\nM906E" E_CURRENT_BMG "\nM500\nM117 M175v2|0.50mm|CRB CU"
+      #define MAIN_MENU_ITEM_2_DESC "MET175|NKL-PL BRASS"
+      #define MAIN_MENU_ITEM_2_GCODE "M891 T1\nM92E415\nM301P" charMET175_DEFAULT_Kp "I" charMET175_DEFAULT_Ki "D" charMET175_DEFAULT_Kd "\nM906E" E_CURRENT_LGX175 "\nM900 K0\nM500\nM117 MET-1.75|0.50mm|NKL-PL BRASS"
 
-    #define MAIN_MENU_ITEM_2_DESC "SL|0.25mm|NKL-PL CU"
-    #define MAIN_MENU_ITEM_2_GCODE "M92E420\nM301P" charSLSEHE_DEFAULT_Kp "I" charSLSEHE_DEFAULT_Ki "D" charSLSEHE_DEFAULT_Kd "\nM906E" E_CURRENT_Aero "\nM500\nM117 SL|0.25mm|NKL-PL CU"
-      
-    #define MAIN_MENU_ITEM_3_DESC "SE|0.50mm|NKL-PL CU"
-    #define MAIN_MENU_ITEM_3_GCODE "M92E420\nM301P" charSLSEHE_DEFAULT_Kp "I" charSLSEHE_DEFAULT_Ki "D" charSLSEHE_DEFAULT_Kd "\nM906E" E_CURRENT_Aero "\nM500\nM117 SE|0.50mm|NKL-PL CU"
+      #define MAIN_MENU_ITEM_3_DESC "MET285|NKL-PL BRASS"
+      #define MAIN_MENU_ITEM_3_GCODE "M891 T2\nM92E439\nM301P" charMET285_DEFAULT_Kp "I" charMET285_DEFAULT_Ki "D" charMET285_DEFAULT_Kd "\nM906E" E_CURRENT_LGX285 "\nM900 K0\nM500\nM117 MET-2.85|0.50mm|NKL-PL BRASS"
 
-    #define MAIN_MENU_ITEM_4_DESC "HE|0.50mm|HRD STEEL"
-    #define MAIN_MENU_ITEM_4_GCODE "M92E420\nM301P" charSLSEHE_DEFAULT_Kp "I" charSLSEHE_DEFAULT_Ki "D" charSLSEHE_DEFAULT_Kd "\nM906E" E_CURRENT_Aero "\nM500\nM117 HE|0.50mm|HRD STEEL"
+      #define MAIN_MENU_ITEM_4_DESC "AST285|GM STEEL"
+      #define MAIN_MENU_ITEM_4_GCODE "M891 T3\nM92E439\nM301P" charAST285_DEFAULT_Kp "I" charAST285_DEFAULT_Ki "D" charAST285_DEFAULT_Kd "\nM906E" E_CURRENT_LGX285 "\nM900 K0.05\nM500\nM117 AST-2.85|0.50mm|GM STEEL"
 
-    #define MAIN_MENU_ITEM_5_DESC "HS|0.80mm|HRD STEEL"
-    #define MAIN_MENU_ITEM_5_GCODE "M92E420\nM301P" charHSHSPLUS_DEFAULT_Kp "I" charHSHSPLUS_DEFAULT_Ki "D" charHSHSPLUS_DEFAULT_Kd "\nM906E" E_CURRENT_Aero "\nM500\nM117 HS|0.80mm|HRD STEEL"
+  #elif defined(TOOLHEAD_Legacy_Universal)
+      #define MAIN_MENU_ITEM_1_DESC "Park for Tool Head Swap"
+      #define MAIN_MENU_ITEM_1_GCODE"G28O\nG0 X100 Y283 Z200"
 
-    #define MAIN_MENU_ITEM_6_DESC "HS+|1.20mm|HRD STEEL"
-    #define MAIN_MENU_ITEM_6_GCODE "M92E420\nM301P" charHSHSPLUS_DEFAULT_Kp "I" charHSHSPLUS_DEFAULT_Ki "D" charHSHSPLUS_DEFAULT_Kd "\nM906E" E_CURRENT_Aero "\nM500\nM117 HS+|1.20mm|HRD STEEL"
+      #define MAIN_MENU_ITEM_2_DESC "M175v2|0.50mm|CRB CU"
+      #define MAIN_MENU_ITEM_2_GCODE "M891 T1\nM92E415\nM301P" charM175_DEFAULT_Kp "I" charM175_DEFAULT_Ki "D" charM175_DEFAULT_Kd "\nM906E" E_CURRENT_BMG "\nM500\nM117 M175v2|0.50mm|CRB CU"
 
-    #define MAIN_MENU_ITEM_7_DESC "H175|0.50mm|NKL-PL CU"
-    #define MAIN_MENU_ITEM_7_GCODE "M92E409\nM301P" charH175_DEFAULT_Kp "I" charH175_DEFAULT_Ki "D" charH175_DEFAULT_Kd "\nM906E" E_CURRENT_Aero "\nM500\nM117 H175|0.50mm|NKL-PL CU"
+      #define MAIN_MENU_ITEM_3_DESC "SL|0.25mm|NKL-PL CU"
+      #define MAIN_MENU_ITEM_3_GCODE "M891 T2\nM92E420\nM301P" charSLSEHE_DEFAULT_Kp "I" charSLSEHE_DEFAULT_Ki "D" charSLSEHE_DEFAULT_Kd "\nM906E" E_CURRENT_Aero "\nM500\nM117 SL|0.25mm|NKL-PL CU"
 
+      #define MAIN_MENU_ITEM_4_DESC "SE|0.50mm|NKL-PL CU"
+      #define MAIN_MENU_ITEM_4_GCODE "M891 T3\nM92E420\nM301P" charSLSEHE_DEFAULT_Kp "I" charSLSEHE_DEFAULT_Ki "D" charSLSEHE_DEFAULT_Kd "\nM906E" E_CURRENT_Aero "\nM500\nM117 SE|0.50mm|NKL-PL CU"
+
+      #define MAIN_MENU_ITEM_5_DESC "HE|0.50mm|HRD STEEL"
+      #define MAIN_MENU_ITEM_5_GCODE "M891 T4\nM92E420\nM301P" charSLSEHE_DEFAULT_Kp "I" charSLSEHE_DEFAULT_Ki "D" charSLSEHE_DEFAULT_Kd "\nM906E" E_CURRENT_Aero "\nM500\nM117 HE|0.50mm|HRD STEEL"
+
+      #define MAIN_MENU_ITEM_6_DESC "HS|0.80mm|HRD STEEL"
+      #define MAIN_MENU_ITEM_6_GCODE "M891 T5\nM92E420\nM301P" charHSHSPLUS_DEFAULT_Kp "I" charHSHSPLUS_DEFAULT_Ki "D" charHSHSPLUS_DEFAULT_Kd "\nM906E" E_CURRENT_Aero "\nM500\nM117 HS|0.80mm|HRD STEEL"
+
+      #define MAIN_MENU_ITEM_7_DESC "HS+|1.20mm|HRD STEEL"
+      #define MAIN_MENU_ITEM_7_GCODE "M891 T6\nM92E420\nM301P" charHSHSPLUS_DEFAULT_Kp "I" charHSHSPLUS_DEFAULT_Ki "D" charHSHSPLUS_DEFAULT_Kd "\nM906E" E_CURRENT_Aero "\nM500\nM117 HS+|1.20mm|HRD STEEL"
+
+      #define MAIN_MENU_ITEM_8_DESC "H175|0.50mm|NKL-PL CU"
+      #define MAIN_MENU_ITEM_8_GCODE "M891 T7\nM92E409\nM301P" charH175_DEFAULT_Kp "I" charH175_DEFAULT_Ki "D" charH175_DEFAULT_Kd "\nM906E" E_CURRENT_Aero "\nM500\nM117 H175|0.50mm|NKL-PL CU"
+
+  #endif
 #endif
 
 /**
