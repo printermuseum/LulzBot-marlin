@@ -32,6 +32,8 @@
 using namespace FTDI;
 using namespace Theme;
 
+bool     filament_runout_active;
+
 #define GRID_COLS 9
 #define GRID_ROWS 16
 
@@ -39,16 +41,20 @@ void StatusScreen::draw_axis_position(draw_mode_t what) {
   CommandProcessor cmd;
 
   #if ENABLED(TOUCH_UI_PORTRAIT)
-    #define X_LBL_POS             BTN_POS(1,7), BTN_SIZE(3,2)
-    #define Y_LBL_POS             BTN_POS(4,7), BTN_SIZE(3,2)
-    #define Z_LBL_POS             BTN_POS(7,7), BTN_SIZE(3,2)
-    #define X_VAL_POS             BTN_POS(1,9), BTN_SIZE(3,2)
-    #define Y_VAL_POS             BTN_POS(4,9), BTN_SIZE(3,2)
-    #define Z_VAL_POS             BTN_POS(7,9), BTN_SIZE(3,2)
-    #define ALL_VAL_POS           BTN_POS(1,9), BTN_SIZE(9,2)
-    #define Home_X_POS            BTN_POS(2,7), BTN_SIZE(1,2)
-    #define Home_Y_POS            BTN_POS(5,7), BTN_SIZE(1,2)
-    #define Home_Z_POS            BTN_POS(8,7), BTN_SIZE(1,2)
+    #define X_LBL_POS             BTN_POS(1,7),  BTN_SIZE(3,2)
+    #define Y_LBL_POS             BTN_POS(4,7),  BTN_SIZE(3,2)
+    #define Z_LBL_POS             BTN_POS(7,7),  BTN_SIZE(3,2)
+    #define X_VAL_POS             BTN_POS(1,9),  BTN_SIZE(3,2)
+    #define Y_VAL_POS             BTN_POS(4,9),  BTN_SIZE(3,2)
+    #define Z_VAL_POS             BTN_POS(7,9),  BTN_SIZE(3,2)
+    #define X_VAL_THIN_POS        BTN_POS(1,9),  BTN_SIZE(3,1)
+    #define Y_VAL_THIN_POS        BTN_POS(4,9),  BTN_SIZE(3,1)
+    #define Z_VAL_THIN_POS        BTN_POS(7,9),  BTN_SIZE(3,1)
+    #define FILAMENT_RUNOUT_POS   BTN_POS(1,10), BTN_SIZE(9,1)
+    #define ALL_VAL_POS           BTN_POS(1,9),  BTN_SIZE(9,2)
+    #define Home_X_POS            BTN_POS(2,7),  BTN_SIZE(1,2)
+    #define Home_Y_POS            BTN_POS(5,7),  BTN_SIZE(1,2)
+    #define Home_Z_POS            BTN_POS(8,7),  BTN_SIZE(1,2)
   #else
     #define X_LBL_POS  BTN_POS(1, 9), BTN_SIZE(1,2)
     #define Y_LBL_POS  BTN_POS(2, 9), BTN_SIZE(1,2)
@@ -112,12 +118,23 @@ void StatusScreen::draw_axis_position(draw_mode_t what) {
       format_position(z_str, getAxisPosition_mm(Z), 2);
     else
       strcpy_P(z_str, PSTR("?"));
+    if (!ExtUI::isPrinting()) {
+      cmd.tag(6)
+         .font(Theme::font_medium)
+         .text(X_VAL_POS, x_str)
+         .text(Y_VAL_POS, y_str)
+         .text(Z_VAL_POS, z_str);
+    }      //trying to get filament runout to be an option on printing screen. Will have to come back at later time
+    else{
+      cmd.tag(6)
+         .font(Theme::font_medium)
+         .text(X_VAL_POS, x_str)
+         .text(Y_VAL_POS, y_str)
+         .text(Z_VAL_POS, z_str);
+      cmd.tag(14)
+         .toggle(FILAMENT_RUNOUT_POS, GET_TEXT_F(MSG_RUNOUT_SENSOR), getFilamentRunoutEnabled());
+    }
 
-    cmd.tag(6)
-       .font(Theme::font_medium)
-       .text(X_VAL_POS, x_str)
-       .text(Y_VAL_POS, y_str)
-       .text(Z_VAL_POS, z_str);
   }
 }
 
@@ -510,6 +527,7 @@ bool StatusScreen::onTouchEnd(uint8_t tag) {
     case 12: injectCommands(F("G28Z")); break;
     }
     case 13: GOTO_SCREEN(ChangeFilamentScreen);  break;
+    case 14: setFilamentRunoutEnabled(!getFilamentRunoutEnabled()); break;
     default:
       return true;
   }
