@@ -37,18 +37,20 @@ void FilamentPromptBox::onRedraw(draw_mode_t mode) {
 }
 
 bool FilamentPromptBox::onTouchEnd(uint8_t tag) {
-  SERIAL_ECHOLNPGM("Touch End Tag: ", tag);
-  switch (tag) {
-    case 1:
-      pause_menu_response = PAUSE_RESPONSE_EXTRUDE_MORE;
-      return true;
-    case 2: 
-      pause_menu_response = PAUSE_RESPONSE_RESUME_PRINT;
-      GOTO_SCREEN(StatusScreen);
-      return true;
-    default:                
-      return false;
-  }
+  #if ENABLED(ADVANCED_PAUSE_FEATURE)
+    SERIAL_ECHOLNPGM("Touch End Tag: ", tag);
+    switch (tag) {
+      case 1:
+        pause_menu_response = PAUSE_RESPONSE_EXTRUDE_MORE;
+        return true;
+      case 2:
+        pause_menu_response = PAUSE_RESPONSE_RESUME_PRINT;
+        GOTO_SCREEN(StatusScreen);
+        return true;
+      default:
+        return false;
+    }
+  #endif
 }
 
 void FilamentPromptBox::show() {
