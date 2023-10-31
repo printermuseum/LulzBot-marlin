@@ -113,12 +113,12 @@ void GcodeSuite::M25() {
 
     IF_DISABLED(DWIN_CREALITY_LCD, ui.reset_status());
 
-    /*#if ENABLED(HOST_ACTION_COMMANDS)
+    #if ENABLED(HOST_ACTION_COMMANDS)
       TERN_(HOST_PROMPT_SUPPORT, hostui.prompt_open(PROMPT_PAUSE_RESUME, F("Pause SD"), F("Resume")));
       #ifdef ACTION_ON_PAUSE
         hostui.pause();
       #endif
-    #endif*/
+    #endif
 
   #endif
 }
